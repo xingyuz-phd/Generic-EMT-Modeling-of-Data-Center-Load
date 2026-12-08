@@ -35,7 +35,7 @@ DC-EMT is a modular electromagnetic transient (EMT) model for studying how data 
 
 For port connections, parameter defaults and units, and signals to plot in each module, see the [DC-EMT v1 component reference](docs/component-reference.md).
 
-![DC-EMT component library](dc_emt_component_library.png)
+![DC-EMT component library](figures/dc_emt_component_library.png)
 
 *Figure 1. Converter modules, control blocks, and supporting components in `DC_EMT_lib.pslx`.*
 
@@ -120,7 +120,7 @@ Tune inner current loops first, then choose slower outer voltage loops so that t
 
 This case uses average-value converter models to study how a standalone site responds to a supply-voltage dip and a change in IT demand.
 
-![Standalone data center schematic](dc_emt_data_center_example.png)
+![Standalone data center schematic](figures/dc_emt_data_center_example.png)
 
 *Figure 2. Standalone site with UPS-supplied IT equipment, VFD-driven cooling, and static lighting.*
 
@@ -130,7 +130,7 @@ This case uses average-value converter models to study how a standalone site res
 | 5 s | The supply voltage dips. In Figure 3, recovery begins at approximately 6 s. The UPS responds according to its VRT logic. |
 | 12 s onward | A periodic square wave in IT demand represents workload fluctuations during AI training. |
 
-![Standalone data center response](dc_emt_case1_results.png)
+![Standalone data center response](figures/dc_emt_case1_results.png)
 
 *Figure 3. Active and reactive power at the PCC, UPS input, cooling load, and static load. The bottom panel shows the RMS supply voltage and UPS operating mode (0 = online, 1 = battery).*
 
@@ -140,7 +140,7 @@ During battery operation, UPS input active power drops close to zero. It ramps b
 
 This case applies the same disturbance to different representations of each load. The IT comparison uses the AVM, SWM, and ROM. The cooling comparison uses the AVM and SWM.
 
-![Model fidelity comparison schematic](dc_emt_case2_model.png)
+![Model fidelity comparison schematic](figures/dc_emt_case2_model.png)
 
 *Figure 4. Parallel model configurations for the IT-load and cooling-load comparisons.*
 
@@ -151,7 +151,7 @@ This case applies the same disturbance to different representations of each load
 | 5 s | The cooling supply is subjected to the voltage-dip profile used in the IT comparison. |
 | 6 s onward | A periodic square wave in IT demand represents workload fluctuations during AI training. |
 
-![Model fidelity comparison results](dc_emt_case2_results.png)
+![Model fidelity comparison results](figures/dc_emt_case2_results.png)
 
 *Figure 5. The upper panels show supply voltage and UPS input active and reactive power. The lower panels show supply voltage and cooling-load active and reactive power. Green denotes the SWM, blue the AVM, and red the ROM.*
 
@@ -175,7 +175,7 @@ Observe the Bus 18 voltage, UPS operating mode, and UPS input power during the f
 
 If you use DC-EMT in your research, please cite the model paper.
 
-> X. Zhao, Y. Tang, and J. Zhao, “Open-Source Multi-Fidelity EMT Modeling of Data Center Loads for Power System Studies,” arXiv:2611.10179, 2026. [arXiv preprint](https://arxiv.org/abs/2611.10179)
+> X. Zhao, Y. Tang, and J. Zhao, “Open-Source Multi-Fidelity EMT Modeling of Data Center Loads for Power System Studies,” arXiv:2611.10179, 2026. [arXiv preprint](https://arxiv.org/abs/2611.10179) · [Paper PDF](docs/Open_Source_Multi_Fidelity_EMT_Modeling_of_Data_Center_Loads_for_Power_System_Studies.pdf)
 
 ### BibTeX
 
