@@ -33,6 +33,8 @@ DC-EMT is a modular electromagnetic transient (EMT) model for studying how data 
 
 ## Component Library
 
+For port connections, parameter defaults and units, and signals to plot in each module, see the [DC-EMT v1 component reference](docs/component-reference.md).
+
 ![DC-EMT component library](dc_emt_component_library.png)
 
 *Figure 1. Converter modules, control blocks, and supporting components in `DC_EMT_lib.pslx`.*
