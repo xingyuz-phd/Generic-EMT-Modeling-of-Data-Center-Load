@@ -1,84 +1,83 @@
-# Generic EMT Modeling of Data Center Load v0 (DC-EMTv0)
+# Generic EMT Modeling of Data Center Load (DC-EMT v1)
 
-**Authors:** Xingyu Zhao, Yingyi Tang, and Junbo Zhao  
-**Affiliation:** Dartmouth College  
-**PSCAD version:** 5.0.2  
-**Last updated:** October 27, 2026  
-**Contact:** [xingyu.zhao.th@dartmouth.edu](mailto:xingyu.zhao.th@dartmouth.edu)
+**Latest update · December 8, 2026.** Version 1 adds `DC_EMT_Case39`, an example that connects the data center to the New England 39-bus system using the PSCAD network model that Pacific Northwest National Laboratory (PNNL) converted with E-TRAN. The new case packages the site as a single PSCAD component and shows how a grid fault and a periodic IT workload affect power at the grid connection.
+
+> [!IMPORTANT]
+> **New in v1 — required setup for Case 3**
+>
+> Extract `DC-EMT_v1.zip` and open `DC-EMT_v1/DC_EMT_ws.pswx` in PSCAD 5.0.2. Before building `DC_EMT_Case39`, verify all three items below.
+>
+> 1. **E-TRAN library resources.** In the workspace, expand **ETRAN → Resources** (library file `ETRAN46.pslx`). Both `ETRAN_GF46.lib` and `ETRAN_G95.lib` must be listed and point to the copies in the extracted folder. Add or relink either file if needed.
+> 2. **Case 3 project resources.** Expand **DC_EMT_Case39 → Resources**. The project needs its own reference to `ETRAN_GF46.lib`. Verify that it points to the extracted copy, and add it here if it is missing.
+> 3. **Dynamics data file.** Keep `IEEE39bus_original_Modified5.dyr` in the same folder as `DC_EMT_Case39.pscx`.
+
+**Authors:** Xingyu Zhao, Yingyi Tang, and Junbo Zhao · Dartmouth College  
+**PSCAD version:** 5.0.2
 
 ## Overview
 
-This project provides a modular electromagnetic transient (EMT) simulation model of data center loads supplied by a centralized uninterruptible power supply (UPS). It is intended for power system studies of control interactions among power electronic modules and dynamic interactions between the data center and the grid.
+DC-EMT is a modular electromagnetic transient (EMT) model for studying how data center loads interact with the grid. The site includes IT equipment supplied by a centralized uninterruptible power supply (UPS), motor-driven cooling, and static lighting. The component library supports studies of converter control interactions, UPS voltage ride-through, and the propagation of workload fluctuations to the point of common coupling (PCC).
 
-The PSCAD library, `DC_EMT_lib.pslx`, includes power electronic converters, IT load profiles, control blocks, grid components, and a mechanical load model. Two example cases demonstrate how to assemble a complete data center model and compare converter models at different fidelity levels.
+## Workspace and Setup
 
-## Workspace
-
-| Workspace item | Description |
+| Workspace item | Purpose |
 | --- | --- |
-| `DC_EMT_ws` | Workspace containing the component library and example projects |
-| `DC_EMT_lib.pslx` | Modular data center EMT component library |
-| `DC_EMT_demo` | Complete data center example using average converter models |
-| `DC_EMT_compare` | Comparison of model responses at different fidelity levels |
+| `DC_EMT_ws.pswx` | Opens the two libraries and three example projects in one workspace |
+| `DC_EMT_lib.pslx` | Contains the data center components and the aggregate site model |
+| `ETRAN46.pslx` | Provides the E-TRAN components for the 39-bus network |
+| `DC_EMT_demo.pscx` | Case 1. Standalone data center model |
+| `DC_EMT_compare.pscx` | Case 2. Comparison of converter model fidelity |
+| `DC_EMT_Case39.pscx` | Case 3. Integration with the New England 39-bus system |
 
-## PSCAD Version and Required Settings
-
-The supplied project files use **PSCAD 5.0.2**, as shown by both the Product Version and File Version in the project settings.
-
-> [!IMPORTANT]
-> **Do not enable “Use ideal branches for resistances under”.**
-> In **Project Settings → Runtime → Network Solution Accuracy**, leave this checkbox **unchecked** before running the model.
-> Apply this setting to both `DC_EMT_demo` and `DC_EMT_compare`, and to any new project using these library modules.
+**Required setting for all cases.** In **Project Settings → Runtime → Network Solution Accuracy**, leave **Use ideal branches for resistances under** unchecked. Apply the same setting to any new project that uses the data center library. To run a case, select its project in the workspace, then build and run it.
 
 ## Component Library
 
-![DC_EMTv0 component library](dc_emt_component_library.png)
+![DC-EMT component library](dc_emt_component_library.png)
 
-*Figure 1. Power electronic modules and supporting components in `DC_EMT_lib.pslx`.*
+*Figure 1. Converter modules, control blocks, and supporting components in `DC_EMT_lib.pslx`.*
 
-### Power Electronic Modules
+### Converter Models
 
-| Module | Average model (AVM) | Switching model (SWM) | Reduced-order model (ROM) |
+| Module | Average-value model (AVM) | Switching model (SWM) | Reduced-order model (ROM) |
 | --- | :---: | :---: | :---: |
-| Rectifier | Yes | Yes | Yes |
-| Inverter | Yes | Yes | Yes |
+| UPS rectifier | Yes | Yes | Yes |
+| UPS inverter | Yes | Yes | Yes |
 | Battery DC–DC converter | Yes | Yes | Yes |
 | Power factor correction (PFC) converter | Yes | Yes | Yes |
 | Buck converter | Yes | Yes | Yes |
-| Variable frequency drive (VFD) | Yes | Yes | — |
+| Variable-frequency drive (VFD) | Yes | Yes | — |
 
-- **AVM:** Represents average converter behavior while retaining circuit and control dynamics.
-- **SWM:** Represents switching devices and PWM operation, including switching ripple.
-- **ROM:** Simplifies fast dynamics while retaining the outer controls and energy-storage dynamics represented by each module.
-
-Parameters retained in the ROM use the same values as in the corresponding SWM.
+The AVM represents average converter behavior while retaining circuit and control dynamics. The SWM resolves individual switching events and the resulting pulse-width modulation (PWM) ripple. The ROM simplifies fast dynamics while preserving the outer controls and energy-storage dynamics represented in each module. Parameters retained in the ROM take the same values as in the corresponding SWM.
 
 ### Supporting Modules
 
-- **IT load profiles:** Ramp, sinusoidal, and square-wave demand variations.
-- **Control blocks:** PI controller, UPS supervisory control, and voltage ride-through (VRT) control.
-- **Grid components:** Grid equivalent and voltage-dip profile.
-- **Mechanical load:** Shaft-load model for motor-driven cooling loads.
+| Module group | Available components |
+| --- | --- |
+| IT workload profiles | Ramp, sinusoidal, and square-wave demand profiles |
+| Control blocks | Proportional–integral (PI) controller, UPS supervisory control, and voltage ride-through (VRT) logic |
+| Grid components | Grid equivalent and voltage-dip profile |
+| Mechanical load | Shaft-load model for motor-driven cooling equipment |
 
 ## Control Methods
 
-The following table summarizes the control objectives and structures. AVM and SWM retain the explicit current loops where used; ROM replaces these fast dynamics with ideal current tracking or an algebraic current response while retaining the represented outer controls.
+The AVM and SWM retain explicit inner current loops where the converter uses them. The ROM represents their response through ideal current tracking or an algebraic relation and retains the modeled outer loops.
 
 | Module | Control method |
 | --- | --- |
-| Rectifier | **Grid-following (GFL) control.** A PLL tracks the grid angle. An outer DC-voltage PI generates the d-axis current reference, while the q-axis reference is zero. Inner dq current loops regulate the AC current. |
-| UPS inverter | **Grid-forming (GFM) control at the UPS output.** Cascaded voltage and current loops establish the protected AC voltage using an internally generated angle. A slow phase-alignment loop aligns this angle with the upstream PLL to reduce phase mismatch during transfers involving the bypass. |
-| Battery DC–DC converter | **Mode-dependent control.** Optional DC-voltage droop provides support during online operation. In battery mode, a voltage PI takes over regulation of the UPS DC link. A recovery ramp smooths the return to online operation. |
-| PFC converter | **DC-voltage regulation and input-current shaping.** The voltage PI produces a conductance command. Multiplying it by the rectified input voltage generates the current reference, targeting near-unity power factor under sinusoidal supply conditions. |
-| Buck converter | **Cascaded voltage and current control.** The voltage PI generates an inductor-current reference, and the current PI produces the duty command. A time-varying load resistance represents workload changes downstream of the regulated DC supply. |
-| VFD | **Open-loop V/F control.** The drive sets the inverter frequency from the command and adjusts voltage magnitude according to a V/F profile. Rotor speed is not fed back for speed regulation, so the actual speed depends on motor slip and mechanical loading. |
-| UPS supervisory and VRT controls | **Operating-mode selection.** Grid-voltage conditions and the ride-through logic determine mode commands; the UPS supervisor coordinates the rectifier, inverter, and bypass breakers. |
+| UPS rectifier | **Grid-following (GFL) control.** A phase-locked loop (PLL) tracks the grid angle. The outer DC-voltage PI controller sets the d-axis current reference, and the q-axis reference is zero. Inner dq current loops regulate the AC current. |
+| UPS inverter | **Grid-forming (GFM) control at the UPS output.** Cascaded voltage and current loops establish the protected AC voltage using an internally generated angle. A slower loop aligns this angle with the upstream PLL to reduce phase mismatch during bypass transfers. |
+| Battery DC–DC converter | **Mode-dependent DC-link regulation.** Optional voltage droop supports the UPS DC link in online mode. A voltage PI controller regulates the link in battery mode, and a recovery ramp smooths the return to online operation. |
+| PFC converter | **DC-voltage regulation and input-current shaping.** The voltage PI controller sets a conductance command. Multiplying this command by the rectified input voltage gives the current reference for near-unity power factor under sinusoidal supply conditions. |
+| Buck converter | **Cascaded voltage and current control.** The voltage PI controller sets the inductor-current reference. The current PI controller sets the duty command. A time-varying resistance downstream of the regulated DC supply represents the IT workload. |
+| VFD | **Open-loop V/f control.** The drive sets the inverter frequency from the command and adjusts the voltage magnitude according to its V/f profile. Motor slip and mechanical loading determine the resulting rotor speed. |
+| UPS supervisory and VRT controls | **Operating-mode selection.** The VRT logic uses grid-voltage conditions to issue mode commands. The UPS supervisor coordinates the rectifier, inverter, and bypass breakers during transfers. |
 
-The VFD's V/F profile aims to maintain approximately constant motor flux in its constant-ratio operating region. For background, see Texas Instruments' [Scalar (V/f) Control of 3-Phase Induction Motors](https://www.ti.com/lit/an/sprabq8/sprabq8.pdf).
+In its constant V/f region, the drive varies voltage in proportion to frequency to maintain approximately constant motor flux. [Texas Instruments application note on scalar V/f control](https://www.ti.com/lit/an/sprabq8/sprabq8.pdf)
 
 ## Bandwidth-Based PI Tuning
 
-The PI-regulated loops use a second-order target to relate response speed and damping to controller gains. Instead of selecting gains independently, specify a tuning frequency $f_{\mathrm{bw}}$ in hertz and a damping ratio $\zeta$.
+The PI tuning procedure matches the closed-loop characteristic polynomial to a second-order target. Specify a tuning frequency $f_{\mathrm{bw}}$ in hertz and a damping ratio $\zeta$.
 
 For a first-order plant approximation and a parallel PI controller,
 
@@ -100,7 +99,7 @@ K_p=\frac{2\zeta\omega_n a-b}{K},\qquad
 K_i=\frac{a\omega_n^2}{K}.
 $$
 
-A higher tuning frequency gives faster target dynamics; the damping ratio sets the damping of the target poles. The coefficients $a$, $b$, and $K$ must represent the particular loop, including its per-unit scaling and operating point.
+The tuning frequency sets the natural frequency of the target poles, and the damping ratio sets their damping. The coefficients $a$, $b$, and $K$ must represent the particular loop, including its per-unit scaling and operating point.
 
 For example, a capacitor voltage loop with ideal inner current tracking has $a=C_{\mathrm{pu}}/\omega_b$, $b=0$, and $K=1$, when the controller commands capacitor-side current and load current is treated as a disturbance. With physical time in seconds and $\omega_b=2\pi f_{\mathrm{base}}$,
 
@@ -111,73 +110,70 @@ $$
 
 Tune inner current loops first, then choose slower outer voltage loops so that the fast-current-loop approximation is reasonable. Verify the resulting response with the connected converter chain, including filters, switching delays, and limits.
 
-**Interpretation of bandwidth:** The parameter labeled “bandwidth” sets the target natural frequency through $\omega_n=2\pi f_{\mathrm{bw}}$. It is not generally equal to the measured closed-loop −3 dB bandwidth: the PI zero and additional dynamics also affect the response. ROM uses the same tuning values as SWM for every retained controller; tuning inputs for removed loops are omitted.
+**Interpreting the tuning frequency.** The model parameter labeled “bandwidth” specifies the target natural frequency. The PI zero and additional converter dynamics can shift the measured closed-loop −3 dB bandwidth away from this value. Each controller retained in the ROM uses the same tuning as its SWM counterpart.
 
 ## Example Cases
 
-### Case 1: Complete Data Center Model (`DC_EMT_demo`)
+### Case 1. Standalone Data Center (`DC_EMT_demo`)
 
-This case demonstrates how to use the modules in `DC_EMT_lib.pslx` to build a complete data center model for power system dynamic studies. It uses average converter models and includes disturbances on both the grid and workload sides.
+This case uses average-value converter models to study how a standalone site responds to a supply-voltage dip and a change in IT demand.
 
-![Example data center load model](dc_emt_data_center_example.png)
+![Standalone data center schematic](dc_emt_data_center_example.png)
 
-*Figure 2. Example data center model with UPS-supplied IT loads, VFD-driven cooling loads, and static lighting loads.*
+*Figure 2. Standalone site with UPS-supplied IT equipment, VFD-driven cooling, and static lighting.*
 
-The simulation sequence is as follows:
+| Time | Event |
+| --- | --- |
+| 0–5 s | The IT load initializes to 0.6 pu. The cooling induction motor accelerates under the commanded V/f profile. |
+| 5 s | The supply voltage dips. In Figure 3, recovery begins at approximately 6 s. The UPS responds according to its VRT logic. |
+| 12 s onward | A periodic square wave in IT demand represents workload fluctuations during AI training. |
 
-1. **Initialization (t = 0–5 s):** The IT load is initialized to 0.6 pu. The cooling load, represented by an induction motor, accelerates toward steady operation under the commanded V/F profile.
+![Standalone data center response](dc_emt_case1_results.png)
 
-2. **Grid-side disturbance (t = 5 s):** A voltage dip is applied at 5 s. In the result shown below, the voltage begins to recover at approximately 6 s. This event illustrates the responses of the data center components, particularly the UPS, to the voltage dip and recovery according to the implemented voltage ride-through logic.
+*Figure 3. Active and reactive power at the PCC, UPS input, cooling load, and static load. The bottom panel shows the RMS supply voltage and UPS operating mode (0 = online, 1 = battery).*
 
-3. **Workload-side disturbance (t = 12 s onward):** A periodic square-wave variation is applied to the IT workload to represent power demand fluctuations associated with AI training tasks.
+During battery operation, UPS input active power drops close to zero. It ramps back up when the UPS returns to online operation. After 12 s, the square-wave workload appears in both the UPS input power and the total active power at the PCC.
 
-#### Example Results
+### Case 2. Model Fidelity Comparison (`DC_EMT_compare`)
 
-![Case 1 simulation results](dc_emt_case1_results.png)
+This case applies the same disturbance to different representations of each load. The IT comparison uses the AVM, SWM, and ROM. The cooling comparison uses the AVM and SWM.
 
-*Figure 3. Case 1 responses: active and reactive power at the PCC, UPS input, cooling loads, and static loads, together with RMS supply voltage and UPS operating mode.*
+![Model fidelity comparison schematic](dc_emt_case2_model.png)
 
-The UPS input active power falls close to zero during battery operation and ramps back up after the return to online operation. The subsequent workload changes appear in both the UPS input power and the total power at the PCC. The bottom panel shows the supply voltage and the UPS mode (0: online; 1: battery).
+*Figure 4. Parallel model configurations for the IT-load and cooling-load comparisons.*
 
-### Case 2: Model Fidelity Comparison (`DC_EMT_compare`)
+| Time | Event |
+| --- | --- |
+| 0 s | Both load groups begin initialization. The IT load initializes to 0.6 pu over the first 2 s. The cooling models initialize over the first 5 s. |
+| 2 s | The IT supply voltage dips and begins to recover at 2.5 s. |
+| 5 s | The cooling supply is subjected to the voltage-dip profile used in the IT comparison. |
+| 6 s onward | A periodic square wave in IT demand represents workload fluctuations during AI training. |
 
-This case compares the responses of the power electronic modules in `DC_EMT_lib.pslx` at different modeling fidelity levels.
+![Model fidelity comparison results](dc_emt_case2_results.png)
 
-![Case 2 model fidelity comparison setup](dc_emt_case2_model.png)
+*Figure 5. The upper panels show supply voltage and UPS input active and reactive power. The lower panels show supply voltage and cooling-load active and reactive power. Green denotes the SWM, blue the AVM, and red the ROM.*
 
-*Figure 4. Case 2 configuration comparing AVM, SWM, and ROM representations of IT loads and AVM and SWM representations of cooling loads.*
+The three IT models give similar UPS input power trajectories, with differences during transients and in steady operation. For the cooling load, the AVM and SWM also differ in power ripple and steady-state power.
 
-#### IT Loads
+### Case 3. New England 39-Bus Integration (`DC_EMT_Case39`)
 
-The average, switching, and reduced-order models are compared under the following simulation sequence:
+This case connects the data center at **Bus 18** of the New England 39-bus system. The network uses PNNL’s E-TRAN conversion. [PNNL 39-bus model repository](https://github.com/pnnltestsystem/Enhanced-IEEE-39-Bus-System-with-Inverter-based-Resources-on-Multi-Time-Scale-Platforms)
 
-1. **Initialization (t = 0–2 s):** The IT load is initialized to 0.6 pu.
+For integration into a larger network, the site is packaged as a single component, `Agg_Data_Center_Load`, in `DC_EMT_lib.pslx`. It contains average-value converter models for the UPS, IT power supplies, and cooling drive, along with the static lighting load. At `pload = 1.0 pu`, the active power setpoint is 200 MW. The reactive power setpoint is fixed at 30 MVAr.
 
-2. **Grid-side disturbance (t = 2 s):** A voltage dip is applied at 2 s, and the voltage begins to recover at 2.5 s.
+| Time | Event |
+| --- | --- |
+| 0–10 s | The IT load starts at 0.1 pu and ramps to 0.8 pu between 2.0 and 2.5 s. The cooling induction motor accelerates under open-loop V/f control. |
+| 10.0–10.1 s | A three-phase-to-ground fault at **Bus 16** causes a voltage dip at the data center. The fault clears at 10.1 s. |
+| 20–30 s | A 0.5 Hz square wave modulates IT demand until the end of the simulation. |
 
-3. **Workload-side disturbance (t = 6 s onward):** A periodic square-wave variation is applied to the IT workload to represent power demand fluctuations associated with AI training tasks.
-
-These disturbances allow the three model variants to be compared under both grid-side and workload-side changes.
-
-#### Cooling Loads
-
-The cooling-load model is initialized during the first 5 s. At 5 s, the voltage-dip profile used for the IT-load comparison is applied to the cooling-load supply. This test compares the responses of the average and switching models to a grid-side disturbance.
-
-#### Example Results
-
-![Case 2 simulation results](dc_emt_case2_results.png)
-
-*Figure 5. Case 2 responses. The upper three panels compare supply voltage and UPS input active and reactive power for SWM (green), AVM (blue), and ROM (red). The lower three panels compare supply voltage and cooling-load active and reactive power for SWM (green) and AVM (blue).*
-
-The IT-load models follow similar UPS input power trajectories in this example, with differences during transients and in steady operation. The cooling-load comparison also shows differences in ripple and power levels between AVM and SWM.
-
-Together, these comparisons illustrate how modeling fidelity affects simulated dynamic responses and support model selection for different study objectives.
+Observe the Bus 18 voltage, UPS operating mode, and UPS input power during the fault and recovery. During the workload disturbance, compare UPS input active power with total active power at the PCC to see how much of the workload variation reaches the grid.
 
 ## Citation
 
-If you use this model in your research, please cite the following paper:
+If you use DC-EMT in your research, please cite the model paper.
 
-> X. Zhao, Y. Tang, and J. Zhao, “Open-Source Multi-Fidelity EMT Modeling of Data Center Loads for Power System Studies,” arXiv:2611.10179, 2026. Available: https://arxiv.org/abs/2611.10179.
+> X. Zhao, Y. Tang, and J. Zhao, “Open-Source Multi-Fidelity EMT Modeling of Data Center Loads for Power System Studies,” arXiv:2611.10179, 2026. [arXiv preprint](https://arxiv.org/abs/2611.10179)
 
 ### BibTeX
 
