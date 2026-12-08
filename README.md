@@ -1,38 +1,41 @@
-# Generic EMT Modeling of Data Center Load v0 (DC-EMTv0)
+# Generic EMT Modeling of Data Center Load (DC-EMT v1)
 
 **Authors:** Xingyu Zhao, Yingyi Tang, and Junbo Zhao  
 **Affiliation:** Dartmouth College  
 **PSCAD version:** 5.0.2  
-**Last updated:** October 27, 2026  
+**Last updated:** December 8, 2026  
 **Contact:** [xingyu.zhao.th@dartmouth.edu](mailto:xingyu.zhao.th@dartmouth.edu)
 
 ## Overview
 
 This project provides a modular electromagnetic transient (EMT) simulation model of data center loads supplied by a centralized uninterruptible power supply (UPS). It is intended for power system studies of control interactions among power electronic modules and dynamic interactions between the data center and the grid.
 
-The PSCAD library, `DC_EMT_lib.pslx`, includes power electronic converters, IT load profiles, control blocks, grid components, and a mechanical load model. Two example cases demonstrate how to assemble a complete data center model and compare converter models at different fidelity levels.
+The PSCAD library, `DC_EMT_lib.pslx`, includes power electronic converters, IT load profiles, control blocks, grid components, and a mechanical load model. **New in v1:** A third example connects the data center to the New England 39-bus system. The two original examples cover standalone site dynamics and model fidelity.
 
 ## Workspace
 
-| Workspace item | Description |
+Extract `DC-EMT_v1.zip` and open `DC-EMT_v1/DC_EMT_ws.pswx` in PSCAD 5.0.2. The workspace loads two libraries and three example projects.
+
+| Workspace item | Purpose |
 | --- | --- |
-| `DC_EMT_ws` | Workspace containing the component library and example projects |
-| `DC_EMT_lib.pslx` | Modular data center EMT component library |
-| `DC_EMT_demo` | Complete data center example using average converter models |
-| `DC_EMT_compare` | Comparison of model responses at different fidelity levels |
+| `DC_EMT_lib.pslx` | Data center components, including the aggregate site model used in Case 3 |
+| `ETRAN46.pslx` | E-TRAN library for the 39-bus network |
+| `DC_EMT_demo.pscx` | Case 1. Standalone data center with average-value converter models |
+| `DC_EMT_compare.pscx` | Case 2. Comparison of average, switching, and reduced-order models |
+| `DC_EMT_Case39.pscx` | Case 3. Data center at Bus 18 of the New England 39-bus system |
 
 ## PSCAD Version and Required Settings
 
-The supplied project files use **PSCAD 5.0.2**, as shown by both the Product Version and File Version in the project settings.
-
 > [!IMPORTANT]
-> **Do not enable “Use ideal branches for resistances under”.**
-> In **Project Settings → Runtime → Network Solution Accuracy**, leave this checkbox **unchecked** before running the model.
-> Apply this setting to both `DC_EMT_demo` and `DC_EMT_compare`, and to any new project using these library modules.
+> In **Project Settings → Runtime → Network Solution Accuracy**, leave **Use ideal branches for resistances under** unchecked for all three example projects and any new project using these library modules.
+
+For Case 3, keep `IEEE39bus_original_Modified5.dyr`, `ETRAN_GF46.lib`, and `ETRAN_G95.lib` in the extracted workspace folder. If PSCAD reports a missing E-TRAN library after you move the project, check **Resources** under `ETRAN` for both `.lib` files and under `DC_EMT_Case39` for `ETRAN_GF46.lib`. Each reference should point to the corresponding file in that folder.
+
+Select the example project in the workspace, then build and run it.
 
 ## Component Library
 
-![DC_EMTv0 component library](dc_emt_component_library.png)
+![DC-EMT component library](dc_emt_component_library.png)
 
 *Figure 1. Power electronic modules and supporting components in `DC_EMT_lib.pslx`.*
 
@@ -172,6 +175,20 @@ The cooling-load model is initialized during the first 5 s. At 5 s, the voltage-
 The IT-load models follow similar UPS input power trajectories in this example, with differences during transients and in steady operation. The cooling-load comparison also shows differences in ripple and power levels between AVM and SWM.
 
 Together, these comparisons illustrate how modeling fidelity affects simulated dynamic responses and support model selection for different study objectives.
+
+### Case 3: New England 39-Bus Integration (`DC_EMT_Case39`)
+
+The data center connects at **Bus 18** of the New England 39-bus system. Pacific Northwest National Laboratory (PNNL) converted the network model to PSCAD using E-TRAN. [PNNL 39-bus model repository](https://github.com/pnnltestsystem/Enhanced-IEEE-39-Bus-System-with-Inverter-based-Resources-on-Multi-Time-Scale-Platforms)
+
+For large-system studies, the site is packaged as a single PSCAD component, `Agg_Data_Center_Load`, in `DC_EMT_lib.pslx`. Open this component to inspect the average-value converter models for the UPS, IT power supplies, and cooling drive, together with the static lighting load. The specified active power setpoint is 200 MW at `pload = 1.0 pu`, and the reactive power setpoint is fixed at 30 MVAr.
+
+The default simulation runs for 30 s.
+
+| Time | Event |
+| --- | --- |
+| 0–10 s | The IT load starts at 0.1 pu and ramps to 0.8 pu beginning at 2 s. The cooling induction motor accelerates under the VFD's open-loop V/f control. |
+| 10.0–10.1 s | A three-phase-to-ground fault at **Bus 16** produces a voltage dip at the data center. Observe the Bus 18 voltage, UPS operating mode, and UPS input power during the fault and after clearing. |
+| 20–30 s | A 0.5 Hz square-wave variation in IT demand represents a periodic AI training workload. Compare the UPS input power with the active power at the point of common coupling (PCC) to see how the workload variation reaches the grid. |
 
 ## Citation
 
