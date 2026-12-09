@@ -5,13 +5,12 @@
 > [!IMPORTANT]
 > **New in v1 — required setup for Case 3**
 >
-> The default EMT simulation time step for `DC_EMT_Case39` is **5 µs**.
->
 > Extract `DC-EMT_v1.zip` and open `DC-EMT_v1/DC_EMT_ws.pswx` in PSCAD 5.0.2. Before building `DC_EMT_Case39`, verify all three items below.
 >
 > 1. **E-TRAN library resources.** In the workspace, expand **ETRAN → Resources** (library file `ETRAN46.pslx`). Both `ETRAN_GF46.lib` and `ETRAN_G95.lib` must be listed and point to the copies in the extracted folder. Add or relink either file if needed.
 > 2. **Case 3 project resources.** Expand **DC_EMT_Case39 → Resources**. The project needs its own reference to `ETRAN_GF46.lib`. Verify that it points to the extracted copy, and add it here if it is missing.
 > 3. **Dynamics data file.** Keep `IEEE39bus_original_Modified5.dyr` in the same folder as `DC_EMT_Case39.pscx`.
+> The default EMT simulation time step for `DC_EMT_Case39` is **5 µs**.
 
 **Authors:** Xingyu Zhao, Yingyi Tang, and Junbo Zhao · Dartmouth College  
 **PSCAD version:** 5.0.2
