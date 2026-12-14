@@ -31,7 +31,7 @@ Connects the entire site to the network through one three-phase terminal. Inside
 | --- | --- | --- |
 | `AC` | Electrical · 3 conductors | Grid connection for the aggregate site. |
 
-**Configuration.** The aggregate has an empty parameter form. Open its schematic to edit individual converter and workload instances. The site annotation gives 200 MW at `pload = 1.0 pu` and a fixed reactive-power setpoint of 30 MVAr. These are site setpoints. `mP_pcc` and `mQ_pcc` are measured responses.
+**Configuration.** The aggregate has an empty parameter form. Open its schematic to edit individual converter and workload instances. `mP_pcc` and `mQ_pcc` are measured responses.
 
 To trace a change in total demand, open the site schematic and compare the three branch meters with the PCC meter. During battery operation the UPS input power can drop even while the inverter continues supplying the IT load.
 
