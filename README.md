@@ -164,7 +164,7 @@ The three IT models give similar UPS input power trajectories, with differences 
 
 This case connects the data center at **Bus 18** of the New England 39-bus system. The network uses PNNL’s E-TRAN conversion. [PNNL 39-bus model repository](https://github.com/pnnltestsystem/Enhanced-IEEE-39-Bus-System-with-Inverter-based-Resources-on-Multi-Time-Scale-Platforms)
 
-For integration into a larger network, the site is packaged as a single component, `Agg_Data_Center_Load`, in `DC_EMT_lib.pslx`. It contains average-value converter models for the UPS, IT power supplies, and cooling drive, along with the static lighting load. To measure site active power at `pload = 1.0 pu`, hold all three IT load profiles at that level and average `mP_pcc` (MW) in steady state.
+For integration into a larger network, the site is packaged as a single component, `Agg_Data_Center_Load`, in `DC_EMT_lib.pslx`. It contains average-value converter models for the UPS, IT power supplies, and cooling drive, along with the static lighting load.
 
 | Time | Event |
 | --- | --- |
